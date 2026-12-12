@@ -1,0 +1,130 @@
+'use strict';
+const pick = (id) => document.getElementById(id);
+const status = pick('status');
+const list = pick('observations');
+pick('mode').addEventListener('change', () => {
+  pick('fieldbox').hidden = pick('mode').value !== 'field';
+});
+// The file stays in browser memory until an explicitly consented analysis.
+let previewRevision = 0;
+let fieldDraft = null;
+function fieldOutline(raw) {
+  const geometry = raw?.type === 'Feature' ? raw.geometry : raw;
+  if (geometry?.type !== 'Polygon' && geometry?.type !== 'MultiPolygon') throw new Error();
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  if (!Array.isArray(polygons) || !polygons.length) throw new Error();
+  let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
+  const rings = [];
+  for (const polygon of polygons) {
+    if (!Array.isArray(polygon) || !polygon.length) throw new Error();
+    for (const ring of polygon) {
+      if (!Array.isArray(ring) || ring.length < 4) throw new Error();
+      for (const p of ring) {
+        if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite) ||
+            p[0] < 42 || p[0] > 55 || p[1] < 11 || p[1] > 20) throw new Error();
+        west = Math.min(west, p[0]); east = Math.max(east, p[0]);
+        south = Math.min(south, p[1]); north = Math.max(north, p[1]);
+      }
+      const last = ring[ring.length - 1];
+      if (ring[0][0] !== last[0] || ring[0][1] !== last[1]) throw new Error();
+      rings.push(ring);
+    }
+  }
+  const width = east - west, height = north - south;
+  if (!(width > 0 && height > 0 && width <= .15 && height <= .15)) throw new Error();
+  const lonFactor = Math.cos((north + south) * Math.PI / 360);
+  const scale = Math.min(296 / (width * lonFactor), 144 / height);
+  const project = ([lon, lat]) => [
+    (160 + (lon - (east + west) / 2) * lonFactor * scale).toFixed(2),
+    (84 + ((north + south) / 2 - lat) * scale).toFixed(2),
+  ].join(' ');
+  // Only numeric coordinates enter the SVG path; never render file-provided text.
+  return {geometry: {type: geometry.type, coordinates: geometry.coordinates},
+    path: rings.map(ring => 'M' + ring.map(project).join(' L') + ' Z').join(' ')};
+}
+
+pick('file').addEventListener('change', async () => {
+  const revision = ++previewRevision;
+  const file = pick('file').files[0];
+  const message = pick('boundary-status');
+  fieldDraft = null;
+  pick('consent').checked = false;
+  pick('consent').disabled = true;
+  pick('boundary-preview').hidden = true;
+  pick('boundary-path').removeAttribute('d');
+  message.textContent = '';
+  if (!file) return;
+  try {
+    if (file.size > 48000) throw new Error();
+    const candidate = fieldOutline(JSON.parse(await file.text()));
+    if (revision !== previewRevision) return;
+    fieldDraft = candidate.geometry;
+    pick('boundary-path').setAttribute('d', candidate.path);
+    pick('boundary-preview').hidden = false;
+    pick('consent').disabled = false;
+    message.textContent = 'راجع شكل القطعة قبل الموافقة. لم يُرسل الملف.';
+  } catch {
+    if (revision === previewRevision) message.textContent = 'لا يمكن عرض الحدود. اختر مضلعًا صالحًا في اليمن بصيغة GeoJSON لا يتجاوز ٤٨ كيلوبايت.';
+  }
+});
+
+const num = new Intl.NumberFormat('ar-YE', {maximumFractionDigits: 3});
+pick('study').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const mode = pick('mode').value;
+  const button = event.target.querySelector('button');
+  list.replaceChildren();
+  button.disabled = true;
+  status.textContent = 'جارٍ جلب صور القمر الصناعي والتحقق من التغطية…';
+  try {
+    const payload = {mode, start: pick('start').value, end: pick('end').value};
+    if (mode === 'field') {
+      if (!fieldDraft || !pick('consent').checked) {
+        throw new Error('اختر ملف GeoJSON صالحًا وأكّد موافقة صاحب المزرعة.');
+      }
+      payload.geojson = fieldDraft;
+      payload.consent = true;
+    }
+    const response = await fetch('/api/analyze', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    status.textContent = result.observations.length
+      ? (result.study_kind === 'public-example' ? 'صور حقيقية لمنطقة تعليمية عامة، وليست تجربة على مزرعة متعاونة.' : 'نتائج الرصد من صور حقيقية للمنطقة المرفقة.')
+      : 'لم نجد صورة تغطي الحقل بالكامل ويمكن قراءتها في الفترة المحددة. جرّب فترة أخرى.';
+    if (result.observations.length) {
+      const usable = result.usable_dates;
+      const count = ' التواريخ الصالحة: ' + num.format(usable) + ' من أصل هدف الرصد (' + num.format(result.target_usable_dates) + ').';
+      status.textContent += count;
+      if (usable < 2) status.textContent += ' ما تكفي هذه الصور لمقارنة أكثر من تاريخ.';
+      if (result.catalog_has_more) status.textContent += ' النتائج عينة محدودة وليست كل الصور المتاحة.';
+    }
+    for (const o of result.observations) {
+      const row = document.createElement('li');
+      const date = document.createElement('strong');
+      date.textContent = o.date || 'تاريخ غير متوفر';
+      const info = document.createElement('p');
+      info.textContent = o.median_ndvi === null ? 'البيانات غير كافية لعرض قيمة المؤشر.' : 'وسيط NDVI: ' + num.format(o.median_ndvi);
+      const coverage = document.createElement('p');
+      coverage.textContent = 'داخل المنطقة: ' + num.format(o.coverage * 100) + '٪ صالح (' + num.format(o.valid_pixels) + ' بكسل)';
+      const source = document.createElement('small');
+      source.dir = 'ltr';
+      source.textContent = o.source + ' · ' + o.scene_id;
+      row.append(date,info);
+      if (o.status === 'usable' && Number.isFinite(o.median_ndvi)) {
+        const value = document.createElement('meter');
+        value.min = -1;
+        value.max = 1;
+        value.value = o.median_ndvi;
+        value.setAttribute('aria-label', 'مؤشر الغطاء النباتي من سالب واحد إلى موجب واحد');
+        row.append(value);
+      }
+      row.append(coverage,source);list.append(row);
+    }
+  } catch (error) {
+    status.textContent = error.message || 'تعذر التحليل؛ لم نعرض نتيجة بديلة.';
+  } finally {
+    button.disabled = false;
+  }
+});

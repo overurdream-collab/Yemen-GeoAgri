@@ -1,0 +1,26 @@
+{
+  "source": "SYNTHETIC DEMO ONLY",
+  "previous": {
+    "field_pixels": 100,
+    "valid_pixels": 80,
+    "coverage": 0.8,
+    "status": "usable",
+    "median_ndvi": 0.625,
+    "p10": 0.625,
+    "p90": 0.625
+  },
+  "current": {
+    "field_pixels": 100,
+    "valid_pixels": 80,
+    "coverage": 0.8,
+    "status": "usable",
+    "median_ndvi": 0.39999999999999997,
+    "p10": 0.39999999999999997,
+    "p90": 0.39999999999999997
+  },
+  "comparison": {
+    "status": "review_required",
+    "delta": -0.225,
+    "note": "Screening only; verify phenology, irrigation, imagery and field observations."
+  }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراقب الحقل | Yemen GeoAgri</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+<header><span class="mark">◈</span><div><strong>مراقب الحقل</strong><small>Yemen GeoAgri · نسخة تجريبية محلية</small></div></header>
+<main>
+  <section class="intro"><span class="label">رصد الأقمار الصناعية · اليمن</span>
+    <h1>شوف حالة الغطاء النباتي في الحقل</h1>
+    <p>نقرأ صور Sentinel‑2 ونحسب مؤشر الغطاء النباتي NDVI من البكسلات الصالحة. المؤشر للمراجعة الميدانية، وليس لتشخيص الآفات أو تحديد كمية الري.</p>
+  </section>
+  <div class="grid">
+  <section class="card"><h2>١. اختر المنطقة وفترة الرصد</h2>
+    <form id="study">
+      <label for="mode">المنطقة</label>
+      <select id="mode"><option value="public-example">منطقة تعليمية عامة · لا تمثل مزرعة متعاونة</option><option value="field">ملف حدود مزرعة بإذن صاحبها</option></select>
+      <fieldset id="fieldbox" hidden><legend>حدود الحقل</legend>
+        <label for="file">ملف GeoJSON بترتيب طول، عرض (WGS84)</label>
+        <input type="file" id="file" accept=".geojson,.json">
+        <p id="boundary-status" class="muted" role="status"></p>
+        <figure id="boundary-preview" hidden>
+          <svg viewBox="0 0 320 168" role="img" aria-label="مخطط حدود القطعة، الشمال في الأعلى">
+            <path id="boundary-path" fill-rule="evenodd"></path>
+          </svg>
+          <figcaption>معاينة محلية لشكل الحدود فقط، بلا خريطة خلفية أو صور أقمار.</figcaption>
+        </figure>
+        <label class="consent"><input type="checkbox" id="consent" disabled><span>لدي إذن صاحب المزرعة، وأوافق على إرسال الصندوق المحيط فقط إلى كتالوج Earth Search. الحدود لا تُحفظ في التطبيق.</span></label>
+      </fieldset>
+      <div class="dates"><div><label for="start">من تاريخ</label><input type="date" id="start" value="2026-11-20" required></div>
+      <div><label for="end">إلى تاريخ</label><input type="date" id="end" value="2026-12-11" required></div></div>
+      <button type="submit">جلب صور حقيقية وتحليلها</button>
+      <p class="muted">يتطلب اتصالًا بالإنترنت. لا يوجد بديل اصطناعي عند تعثر التحليل.</p>
+    </form>
+  </section>
+  <section class="card"><h2>٢. سجل الرصد حسب التاريخ</h2>
+    <p id="status" role="status" aria-live="polite">ابدأ التحليل لرؤية بيانات المنطقة.</p>
+    <ul id="observations"></ul>
+    <p class="muted">يظهر رقم المؤشر عند توفر ٣٠ بكسل صالح على الأقل، وتغطية صالحة ٧٠٪ على الأقل. حدود الجودة تجريبية.</p>
+    <p class="muted">يقارن العرض الرصد على التواريخ، لكن البكسلات الصالحة قد تختلف بين الصور. لا يعد ذلك قياسًا للتغيّر في نفس البكسلات أو دليلًا على مرض أو عطش.</p>
+  </section>
+  </div>
+</main>
+</html>
