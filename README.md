@@ -18,11 +18,13 @@ sudo apt-get install --no-install-recommends python3-gdal python3-numpy python3-
 
 ```bash
 /usr/bin/python3 pipeline.py --public-example --start 2026-11-20 --end 2026-12-11
+/usr/bin/python3 catalog.py --public-example 2026-11-20 2026-12-11
 /usr/bin/python3 -m unittest discover -s tests -p test_pipeline.py -v
+/usr/bin/python3 -m unittest discover -s tests -p test_catalog.py -v
 /usr/bin/python3 -m pytest -q tests/test_core.py
 ```
 
-استخدم خيارَي `--geojson /private/path/field.geojson --consent-to-source` بدلاً من `--public-example` فقط بعد الحصول على الإذن. الأمر `demo.py` القديم اصطناعي لأغراض اختبار الحساب، وليس بديلًا عن التحليل الحقيقي. واجهة الكتالوج القديمة `catalog.py` مستقلة ولا تُستخدم في المسار الجديد؛ تحتاج الاعتماديات الإضافية من `requirements.txt`.
+استخدم خيارَي `--geojson /private/path/field.geojson --consent-to-source` بدلاً من `--public-example` فقط بعد الحصول على الإذن. الأمر `demo.py` القديم اصطناعي لأغراض اختبار الحساب، وليس بديلًا عن التحليل الحقيقي. أداة الكتالوج `catalog.py` تعرض الصفحة الأولى من المشاهد المرشّحة دون حساب المؤشر. لاستخدامها مع حقل خاص، افترض أن لديك إذن المالك ثم استخدم `catalog.py /private/path/field.geojson 2026-11-20 2026-12-11 --consent-to-source`. لا يُقرأ الملف بدون الخيار، ولا تصل إلى الكتالوج إلا إحداثيات الصندوق المحيط.
 
 ### ما يفعله المسار الحقيقي
 

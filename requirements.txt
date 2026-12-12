@@ -1,4 +1,2 @@
 numpy>=1.26,<3
-requests>=2.32,<3
-shapely>=2,<3
 pytest>=8,<10

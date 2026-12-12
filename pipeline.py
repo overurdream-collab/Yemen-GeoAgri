@@ -54,7 +54,7 @@ def _days(start, end):
         raise ValueError('Dates must be ordered and span at most 92 days')
     return first,last
 
-def discover(geojson, start, end, limit=6):
+def discover_page(geojson, start, end, limit=6):
     _, bbox = field(geojson)
     first,last = _days(start, end)
     params = {'collections': COLLECTION, 'bbox': ','.join(map(str,bbox)),
@@ -65,7 +65,13 @@ def discover(geojson, start, end, limit=6):
     if len(raw)>6_000_000:
         raise ValueError('Catalog response exceeds limit')
     result=json.loads(raw)
-    return sorted(result.get('features', [])[:limit], key=lambda item: item.get('properties', {}).get('datetime') or '', reverse=True)
+    features = sorted(result.get('features', [])[:limit],
+        key=lambda item: item.get('properties', {}).get('datetime') or '', reverse=True)
+    truncated = any(link.get('rel') == 'next' for link in result.get('links', []))
+    return features, truncated
+
+def discover(geojson, start, end, limit=6):
+    return discover_page(geojson, start, end, limit)[0]
 
 def _metadata(asset):
     records=asset.get('raster:bands')
