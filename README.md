@@ -35,3 +35,7 @@ sudo apt-get install --no-install-recommends python3-gdal python3-numpy python3-
 - لا يعرض نتيجة اصطناعية عند فشل الاتصال. لا توجد حسابات أو قاعدة بيانات أو استضافة أو تنبيهات في هذه الخطوة.
 
 المصادر: [Earth Search](https://github.com/Element84/earth-search) · [Copernicus Sentinel-2 documentation](https://documentation.dataspace.copernicus.eu/Data/Sentinel2.html). سجل العمل في [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md).
+
+### سجل الرصد الزمني
+
+يعرض التطبيق حتى ثلاثة تواريخ صالحة من عينة محدودة من الكتالوج، مرتبة من الأقدم إلى الأحدث، مع معرّف المشهد ونسبة البكسلات الصالحة لكل تاريخ. يمكن أن تختلف البكسلات الصالحة بين التواريخ؛ لا يُنتج هذا العرض تشخيصًا أو نسبة تغير على البكسلات نفسها.

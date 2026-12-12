@@ -138,5 +138,51 @@ class HttpTests(unittest.TestCase):
         self.assertIn('dir="rtl"',body)
         self.assertIn('جلب صور حقيقية',body)
 
+
+class TimelineTests(unittest.TestCase):
+    @staticmethod
+    def scene(label, day):
+        return {'id':label,'properties':{'datetime':day+'T08:10:00Z'}}
+
+    @patch('pipeline.process_scene')
+    @patch('pipeline.discover_page')
+    def test_one_usable_scene_per_day_and_chronological_output(self, discover, process):
+        from pipeline import run
+        discover.return_value=([
+            self.scene('failed-tile','2026-12-10'),
+            self.scene('cloudy-tile','2026-12-10'),
+            self.scene('good-tile','2026-12-10'),
+            self.scene('duplicate-good-day','2026-12-10'),
+            self.scene('day-2','2026-12-08'),
+            self.scene('day-1','2026-12-05'),
+        ],True)
+        def process_item(_geometry,item):
+            if item['id']=='failed-tile':
+                raise RuntimeError('synthetic failed asset')
+            good=item['id']!='cloudy-tile'
+            return {'scene_id':item['id'],'status':'usable' if good else 'insufficient_data',
+                    'valid_pixels':100 if good else 10,'median_ndvi':.28 if good else None}
+        process.side_effect=process_item
+        result=run(DEMO,'2026-12-01','2026-12-11')
+        self.assertEqual([item['scene_id'] for item in result['observations']],
+                         ['day-1','day-2','good-tile'])
+        self.assertEqual(result['usable_dates'],3)
+        self.assertTrue(result['catalog_has_more'])
+        self.assertEqual(result['skipped_assets_or_coverage'],1)
+        self.assertEqual(process.call_count,5)
+
+    @patch('pipeline.process_scene')
+    @patch('pipeline.discover_page')
+    def test_unusable_day_shows_no_value_and_attempts_are_bounded(self, discover, process):
+        from pipeline import run, MAX_SCENE_ATTEMPTS
+        discover.return_value=([self.scene(str(i),'2026-12-07') for i in range(9)],False)
+        process.return_value={'status':'insufficient_data','median_ndvi':None,'valid_pixels':0}
+        result=run(DEMO,'2026-12-01','2026-12-11')
+        self.assertEqual(len(result['observations']),1)
+        self.assertEqual(result['observations'][0]['date'],'2026-12-07')
+        self.assertIsNone(result['observations'][0]['median_ndvi'])
+        self.assertEqual(result['usable_dates'],0)
+        self.assertEqual(process.call_count, MAX_SCENE_ATTEMPTS)
+
 if __name__=='__main__':
     unittest.main()

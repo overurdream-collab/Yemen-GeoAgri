@@ -1,6 +1,6 @@
 """Read bounded Sentinel-2 L2A windows and analyze explicit, approved AOIs."""
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 import math
 from pathlib import Path
@@ -19,6 +19,8 @@ ASSET_HOST = 'e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com'
 DEMO = {'type': 'Polygon', 'coordinates': [[[44.268, 15.422], [44.271, 15.422],
     [44.271, 15.425], [44.268, 15.425], [44.268, 15.422]]]}
 MAX_PIXELS = 5_000_000
+MAX_SCENE_ATTEMPTS = 6
+TARGET_USABLE_DATES = 3
 
 gdal.UseExceptions()
 ogr.UseExceptions()
@@ -147,23 +149,46 @@ def process_scene(geojson, item, opener=_remote_asset):
     return {'scene_id':item['id'],'datetime':props.get('datetime'),
         'tile_cloud_percent':props.get('eo:cloud_cover'), 'source':'Sentinel-2 L2A / Earth Search',**result}
 
+def _scene_day(item, first, last):
+    """Use the documented STAC acquisition timestamp, never the scene ID."""
+    acquired = datetime.fromisoformat(item['properties']['datetime'])
+    if acquired.tzinfo is None:
+        raise ValueError('Scene timestamp must include a time zone')
+    day = acquired.astimezone(timezone.utc).date()
+    if not first <= day <= last:
+        raise ValueError('Scene acquisition outside requested dates')
+    return day
+
 def run(geojson,start,end):
+    first,last=_days(start,end)
     gdal.SetConfigOption('GDAL_DISABLE_READDIR_ON_OPEN','EMPTY_DIR')
     gdal.SetConfigOption('GDAL_HTTP_TIMEOUT','10')
     gdal.SetConfigOption('GDAL_HTTP_CONNECTTIMEOUT','5')
     gdal.SetConfigOption('GDAL_HTTP_MAX_RETRY','0')
-    items=discover(geojson,start,end)
-    observations=[]
+    items,truncated=discover_page(geojson,start,end,limit=MAX_SCENE_ATTEMPTS)
+    daily={}
     skipped=0
-    for item in items[:4]:
+    usable=0
+    for item in items[:MAX_SCENE_ATTEMPTS]:
         try:
-            observations.append(process_scene(geojson,item))
+            day=_scene_day(item,first,last)
+            prior=daily.get(day)
+            if prior and prior['status']=='usable':
+                continue
+            result=process_scene(geojson,item)
         except (RuntimeError, KeyError, ValueError, TypeError):
             skipped+=1
-        if any(x['status']=='usable' for x in observations):
-            break
+            continue
+        if not prior or result['status']=='usable' or result['valid_pixels']>prior['valid_pixels']:
+            daily[day]={**result,'date':day.isoformat()}
+        if result['status']=='usable':
+            usable+=1
+            if usable==TARGET_USABLE_DATES:
+                break
     return {'mode':'live','candidates_returned':len(items),'skipped_assets_or_coverage':skipped,
-            'observations':observations, 'note':'Screening only, not a diagnosis or treatment recommendation.'}
+            'observations':[daily[day] for day in sorted(daily)],
+            'usable_dates':usable,'target_usable_dates':TARGET_USABLE_DATES,'catalog_has_more':truncated,
+            'note':'Screening only. Dates have independent pixel masks; this is not pixel-matched change or a diagnosis.'}
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)

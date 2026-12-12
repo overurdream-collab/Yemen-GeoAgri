@@ -32,10 +32,17 @@ pick('study').addEventListener('submit', async (event) => {
     status.textContent = result.observations.length
       ? (result.study_kind === 'public-example' ? 'صور حقيقية لمنطقة تعليمية عامة، وليست تجربة على مزرعة متعاونة.' : 'نتائج الرصد من صور حقيقية للمنطقة المرفقة.')
       : 'لم نجد صورة تغطي الحقل بالكامل ويمكن قراءتها في الفترة المحددة. جرّب فترة أخرى.';
+    if (result.observations.length) {
+      const usable = result.usable_dates;
+      const count = ' التواريخ الصالحة: ' + num.format(usable) + ' من أصل هدف الرصد (' + num.format(result.target_usable_dates) + ').';
+      status.textContent += count;
+      if (usable < 2) status.textContent += ' ما تكفي هذه الصور لمقارنة أكثر من تاريخ.';
+      if (result.catalog_has_more) status.textContent += ' النتائج عينة محدودة وليست كل الصور المتاحة.';
+    }
     for (const o of result.observations) {
       const row = document.createElement('li');
       const date = document.createElement('strong');
-      date.textContent = o.datetime?.slice(0, 10) || 'تاريخ غير متوفر';
+      date.textContent = o.date || 'تاريخ غير متوفر';
       const info = document.createElement('p');
       info.textContent = o.median_ndvi === null ? 'البيانات غير كافية لعرض قيمة المؤشر.' : 'وسيط NDVI: ' + num.format(o.median_ndvi);
       const coverage = document.createElement('p');
@@ -43,7 +50,16 @@ pick('study').addEventListener('submit', async (event) => {
       const source = document.createElement('small');
       source.dir = 'ltr';
       source.textContent = o.source + ' · ' + o.scene_id;
-      row.append(date,info,coverage,source);list.append(row);
+      row.append(date,info);
+      if (o.status === 'usable' && Number.isFinite(o.median_ndvi)) {
+        const value = document.createElement('meter');
+        value.min = -1;
+        value.max = 1;
+        value.value = o.median_ndvi;
+        value.setAttribute('aria-label', 'مؤشر الغطاء النباتي من سالب واحد إلى موجب واحد');
+        row.append(value);
+      }
+      row.append(coverage,source);list.append(row);
     }
   } catch (error) {
     status.textContent = error.message || 'تعذر التحليل؛ لم نعرض نتيجة بديلة.';
