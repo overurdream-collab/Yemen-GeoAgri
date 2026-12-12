@@ -19,7 +19,14 @@
       <fieldset id="fieldbox" hidden><legend>حدود الحقل</legend>
         <label for="file">ملف GeoJSON بترتيب طول، عرض (WGS84)</label>
         <input type="file" id="file" accept=".geojson,.json">
-        <label class="consent"><input type="checkbox" id="consent"><span>لدي إذن صاحب المزرعة، وأوافق على إرسال الصندوق المحيط فقط إلى كتالوج Earth Search. الحدود لا تُحفظ في التطبيق.</span></label>
+        <p id="boundary-status" class="muted" role="status"></p>
+        <figure id="boundary-preview" hidden>
+          <svg viewBox="0 0 320 168" role="img" aria-label="مخطط حدود القطعة، الشمال في الأعلى">
+            <path id="boundary-path" fill-rule="evenodd"></path>
+          </svg>
+          <figcaption>معاينة محلية لشكل الحدود فقط، بلا خريطة خلفية أو صور أقمار.</figcaption>
+        </figure>
+        <label class="consent"><input type="checkbox" id="consent" disabled><span>لدي إذن صاحب المزرعة، وأوافق على إرسال الصندوق المحيط فقط إلى كتالوج Earth Search. الحدود لا تُحفظ في التطبيق.</span></label>
       </fieldset>
       <div class="dates"><div><label for="start">من تاريخ</label><input type="date" id="start" value="2026-11-20" required></div>
       <div><label for="end">إلى تاريخ</label><input type="date" id="end" value="2026-12-11" required></div></div>
