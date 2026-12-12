@@ -90,6 +90,12 @@ class FieldQualityAcceptance(unittest.TestCase):
         assert (o['field_pixels'],o['valid_pixels'])==(target,good),o
         assert (o['status']=='usable')==expected,o
         assert data['usable_dates']==int(expected),data
+        assert o['quality'] == {
+            'minimum_valid_pixels': 30,
+            'minimum_coverage': .7,
+            'below_minimum_pixels': good < 30,
+            'below_minimum_coverage': not target or 10 * good < 7 * target,
+        },o
         if expected:
             assert abs(o['median_ndvi']-.5)<1.e-12,o
         else:

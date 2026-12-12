@@ -14,7 +14,15 @@ def analyze(red, nir, scl, field_mask, min_pixels=30, min_coverage=.70):
     ndvi = np.full(red.shape, np.nan, dtype=float)
     np.divide(nir-red,nir+red,out=ndvi,where=valid)
     result = {'field_pixels':n,'valid_pixels':k,'coverage':round(coverage,4),'status':'insufficient_data','median_ndvi':None,'p10':None,'p90':None}
-    if k>=min_pixels and coverage>=min_coverage:
+    enough_pixels = k >= min_pixels
+    enough_coverage = coverage >= min_coverage
+    result['quality'] = {
+        'minimum_valid_pixels': min_pixels,
+        'minimum_coverage': min_coverage,
+        'below_minimum_pixels': not enough_pixels,
+        'below_minimum_coverage': not enough_coverage,
+    }
+    if enough_pixels and enough_coverage:
         result.update(status='usable', median_ndvi=float(np.median(ndvi[valid])),p10=float(np.percentile(ndvi[valid],10)),p90=float(np.percentile(ndvi[valid],90)))
     return result, ndvi
 

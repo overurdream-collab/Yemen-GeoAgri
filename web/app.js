@@ -107,7 +107,17 @@ pick('study').addEventListener('submit', async (event) => {
       const info = document.createElement('p');
       info.textContent = o.median_ndvi === null ? 'البيانات غير كافية لعرض قيمة المؤشر.' : 'وسيط NDVI: ' + num.format(o.median_ndvi);
       const coverage = document.createElement('p');
-      coverage.textContent = 'داخل المنطقة: ' + num.format(o.coverage * 100) + '٪ صالح (' + num.format(o.valid_pixels) + ' بكسل)';
+      const quality = o.quality;
+      const formattedCoverage = num.format(o.coverage * 100);
+      const formattedMinimum = Number.isFinite(quality?.minimum_coverage)
+        ? num.format(quality.minimum_coverage * 100) : null;
+      const coverageLabel = quality?.below_minimum_coverage && formattedCoverage === formattedMinimum
+        ? 'أقل من ' + formattedMinimum : formattedCoverage;
+      coverage.textContent = 'داخل المنطقة: ' + coverageLabel + '٪ صالح (' +
+        num.format(o.valid_pixels) + ' من ' + num.format(o.field_pixels) + ' بكسل)';
+      if (quality?.below_minimum_pixels && Number.isFinite(quality.minimum_valid_pixels)) {
+        info.textContent += ' الحد الأدنى ' + num.format(quality.minimum_valid_pixels) + ' بكسل صالح.';
+      }
       const source = document.createElement('small');
       source.dir = 'ltr';
       source.textContent = o.source + ' · ' + o.scene_id;
