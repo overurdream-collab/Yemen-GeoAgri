@@ -3,7 +3,9 @@ const pick = (id) => document.getElementById(id);
 const status = pick('status');
 const list = pick('observations');
 pick('mode').addEventListener('change', () => {
-  pick('fieldbox').hidden = pick('mode').value !== 'field';
+  const fieldMode = pick('mode').value === 'field';
+  pick('fieldbox').hidden = !fieldMode;
+  if (fieldMode) pick('broadbalk-example').open = false;
 });
 // The file stays in browser memory until an explicitly consented analysis.
 let previewRevision = 0;
