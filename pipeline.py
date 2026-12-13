@@ -118,6 +118,19 @@ def _window(red, geom):
     right,bottom=gdal.ApplyGeoTransform(gt,x1,y1)
     return geom,(x0,y0,x1-x0,y1-y0),(left,bottom,right,top),(left,gt[1],0,top,0,gt[5])
 
+def _footprint(geom, raster_srs, gt, w, h):
+    projection=raster_srs.ExportToWkt()
+    footprint=gdal.GetDriverByName('MEM').Create('',w,h,1,gdal.GDT_Byte)
+    footprint.SetGeoTransform(gt)
+    footprint.SetProjection(projection)
+    vector=ogr.GetDriverByName('Memory').CreateDataSource('')
+    layer=vector.CreateLayer('field',srs=raster_srs)
+    feature=ogr.Feature(layer.GetLayerDefn())
+    feature.SetGeometry(geom)
+    layer.CreateFeature(feature)
+    gdal.RasterizeLayer(footprint,[1],layer,burn_values=[1])
+    return footprint.ReadAsArray().astype(bool)
+
 def process_scene(geojson, item, opener=_remote_asset):
     geom,_=field(geojson)
     props=item['properties']
@@ -127,15 +140,6 @@ def process_scene(geojson, item, opener=_remote_asset):
     geom,win,bounds,gt = _window(red,geom)
     _,_,w,h=win
     projection=red.GetProjection()
-    footprint=gdal.GetDriverByName('MEM').Create('',w,h,1,gdal.GDT_Byte)
-    footprint.SetGeoTransform(gt)
-    footprint.SetProjection(projection)
-    vector=ogr.GetDriverByName('Memory').CreateDataSource('')
-    layer=vector.CreateLayer('field',srs=red.GetSpatialRef())
-    feature=ogr.Feature(layer.GetLayerDefn())
-    feature.SetGeometry(geom)
-    layer.CreateFeature(feature)
-    gdal.RasterizeLayer(footprint,[1],layer,burn_values=[1])
     red_raw=red.ReadAsArray(*win)
     nir_window=gdal.Warp('',nir,format='MEM',outputBounds=bounds,width=w,height=h,
         dstSRS=projection,resampleAlg='near',srcNodata=nir_meta[2],dstNodata=nir_meta[2])
@@ -145,7 +149,7 @@ def process_scene(geojson, item, opener=_remote_asset):
         scale,offset,nodata=metadata
         return np.where(raw==nodata,np.nan,raw.astype(np.float64)*scale+offset)
     result,_=analyze(reflectance(red_raw,red_meta),reflectance(nir_window.ReadAsArray(),nir_meta),
-                     scl_window.ReadAsArray(),footprint.ReadAsArray().astype(bool))
+                     scl_window.ReadAsArray(),_footprint(geom,red.GetSpatialRef(),gt,w,h))
     return {'scene_id':item['id'],'datetime':props.get('datetime'),
         'tile_cloud_percent':props.get('eo:cloud_cover'), 'source':'Sentinel-2 L2A / Earth Search',**result}
 
@@ -159,7 +163,8 @@ def _scene_day(item, first, last):
         raise ValueError('Scene acquisition outside requested dates')
     return day
 
-def run(geojson,start,end):
+def run(geojson,start,end,*,scene_processor=None):
+    scene_processor = process_scene if scene_processor is None else scene_processor
     first,last=_days(start,end)
     gdal.SetConfigOption('GDAL_DISABLE_READDIR_ON_OPEN','EMPTY_DIR')
     gdal.SetConfigOption('GDAL_HTTP_TIMEOUT','10')
@@ -175,7 +180,7 @@ def run(geojson,start,end):
             prior=daily.get(day)
             if prior and prior['status']=='usable':
                 continue
-            result=process_scene(geojson,item)
+            result=scene_processor(geojson,item)
         except (RuntimeError, KeyError, ValueError, TypeError):
             skipped+=1
             continue
