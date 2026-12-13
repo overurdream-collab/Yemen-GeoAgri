@@ -25,3 +25,12 @@ li meter{display:block;width:100%;height:14px;margin:5px 0 7px;direction:ltr}
 #boundary-path{fill:#cce8bb;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
 #boundary-preview figcaption{font-size:.8rem;color:var(--muted)}
 #boundary-status:empty{display:none}
+
+.saved-example { margin: 0 0 1rem; }
+.saved-example summary { cursor: pointer; font-weight: 700; }
+.saved-example figure { margin: 1rem 0; }
+.saved-example img { display: block; max-width: 100%; height: auto; border-radius: .6rem; }
+.saved-example figcaption { margin-top: .35rem; }
+.saved-example ul { padding-inline-start: 1.25rem; }
+.saved-example li + li { margin-top: .5rem; }
+.example-id,.example-attribution { overflow-wrap: anywhere; }

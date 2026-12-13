@@ -11,6 +11,29 @@
     <h1>شوف حالة الغطاء النباتي في الحقل</h1>
     <p>نقرأ صور Sentinel‑2 ونحسب مؤشر الغطاء النباتي NDVI من البكسلات الصالحة. المؤشر للمراجعة الميدانية، وليس لتشخيص الآفات أو تحديد كمية الري.</p>
   </section>
+  <details id="broadbalk-example" class="card saved-example">
+    <summary>عرض مثال Broadbalk محفوظ دون إنترنت</summary>
+    <p><strong>حقل قمح بحثي عام · Rothamsted، المملكة المتحدة (خارج اليمن).</strong>
+    هذا مثال مستقل، وليس مزرعة الصمّاد أو نتيجة للحقل المُرفق ولا تشخيصًا زراعيًا.</p>
+    <figure>
+      <img src="/broadbalk-2025-06-19.png" loading="lazy" width="976" height="535"
+        alt="صورة Sentinel-2 بالألوان الحقيقية على اليسار، وخريطة NDVI داخل حدود حقل Broadbalk على اليمين، بتاريخ ١٩ يونيو ٢٠٢٥">
+      <figcaption>يسارًا: الألوان الحقيقية. يمينًا: المؤشر داخل حدود القطعة المرسومة اعتمادًا على خريطة عامة، لا على مسح رسمي.</figcaption>
+    </figure>
+    <ul aria-label="نتائج الرصد المحفوظة">
+      <li><strong>١٩ يونيو ٢٠٢٥:</strong> وسيط NDVI ‏٠٫٤٠٨٣، و٥٧٣ من ٥٧٣ بكسل صالحًا (١٠٠٪).<br>
+        <bdi class="example-id" dir="ltr">S2C_T30UXC_20250619T110803_L2A</bdi></li>
+      <li><strong>١٨ يونيو ٢٠٢٥:</strong> ١٠ من ٥٧٣ بكسل صالحًا (١٫٧٥٪). البيانات غير كافية لعرض المؤشر؛ لم تُستبدل بصفر.</li>
+    </ul>
+    <p class="muted">الصورة والقيم محفوظة داخل التطبيق. لم يُجر تحليل جديد، ولا تكفي قراءة صالحة واحدة لإثبات اتجاه زمني.</p>
+    <p class="muted example-attribution">
+      <span lang="en" dir="ltr">Contains modified Copernicus Sentinel data 2025.</span>
+      <a href="https://www.openstreetmap.org/copyright" lang="en">© OpenStreetMap contributors</a>
+      · <a href="https://www.openstreetmap.org/way/397274230">حد Broadbalk</a>
+      · <a href="https://www.era.rothamsted.ac.uk/Broadbalk">تجربة Rothamsted</a>
+      · <a href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2C_T30UXC_20250619T110803_L2A">مشهد Earth Search</a>
+    </p>
+  </details>
   <div class="grid">
   <section class="card"><h2>١. اختر المنطقة وفترة الرصد</h2>
     <form id="study">

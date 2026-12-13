@@ -1,0 +1,58 @@
+{
+  "baseline": "30b9a96d32b21238b46099c2dc9bdbab365e75ba",
+  "boundary_geojson_sha256": "9b1471f455f24f62234198362f6669898833456cc69cef14c7c45922fe5c3abe",
+  "boundary_source": "https://www.openstreetmap.org/way/397274230",
+  "boundary_source_sha256": "ba8616b5198ff1f0392bca078829a9c055672e8bf5a09c7535532dd69f9093b9",
+  "boundary_version": 1,
+  "catalog_has_more": true,
+  "catalog_response_sha256": "e47837873aa512bf09ba2a3f65f9db1e07f3b7df203d959242663ca92df9b9f4",
+  "catalog_returned": 2,
+  "experiment_source": "https://www.era.rothamsted.ac.uk/Broadbalk",
+  "from": "2025-06-18",
+  "observations": [
+    {
+      "coverage": 0.0175,
+      "date": "2025-06-18",
+      "datetime": "2025-06-18T11:07:04.154000Z",
+      "field_pixels": 573,
+      "median_ndvi": null,
+      "p10": null,
+      "p90": null,
+      "scene_id": "S2A_T30UXC_20250618T110342_L2A",
+      "source": "Sentinel-2 L2A / Earth Search",
+      "stac_item_sha256": "048fb11535819d6d341d5b4beaca0239d43f70c90a7d06d64360f821e224b301",
+      "status": "insufficient_data",
+      "tile_cloud_percent": 22.620308,
+      "valid_pixels": 10
+    },
+    {
+      "coverage": 1,
+      "date": "2025-06-19",
+      "datetime": "2025-06-19T11:17:06.796000Z",
+      "field_pixels": 573,
+      "median_ndvi": 0.40832975525976817,
+      "p10": 0.22642147469444934,
+      "p90": 0.6207653308923322,
+      "scene_id": "S2C_T30UXC_20250619T110803_L2A",
+      "source": "Sentinel-2 L2A / Earth Search",
+      "stac_item_sha256": "4c751a1d8dd9b30fa63c1167c890f6bfdc6a41c5773f7aa950c33ffb62750665",
+      "status": "usable",
+      "tile_cloud_percent": 0.247,
+      "valid_pixels": 573
+    }
+  ],
+  "scope": "historical public research geospatial evidence only, not Yemen acceptance",
+  "site": "Broadbalk Research Wheat Experiment",
+  "skipped": [],
+  "to": "2025-06-19",
+  "rgb_png": {
+    "filename": "Broadbalk-2025-06-19-Sentinel2.png",
+    "sha256": "6416511f0dbcaa5c290128f3e991e743ca7567e3f1ba43107fee6459bbbcd796",
+    "bands": [
+      "B04",
+      "B03",
+      "B02"
+    ],
+    "description": "True-color display with fixed brightness only; adjacent calibrated NDVI within the published polygon."
+  }
+}

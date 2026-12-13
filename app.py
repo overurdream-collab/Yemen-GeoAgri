@@ -7,7 +7,8 @@ from urllib.error import URLError
 from pipeline import DEMO, run
 
 ASSETS=Path(__file__).parent/'web'
-PATHS={'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}
+PATHS={'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css'),
+       '/broadbalk-2025-06-19.png':('broadbalk-2025-06-19.png','image/png')}
 MAX_BODY=65536
 
 class Handler(BaseHTTPRequestHandler):
@@ -21,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self,status,body,mime):
         self.send_response(status)
-        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Content-Type',mime if mime.startswith('image/') else mime+'; charset=utf-8')
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
