@@ -1,0 +1,107 @@
+{
+  "study_kind": "public-example",
+  "native_resolution_m": 10,
+  "observations": [
+    {
+      "scene_id": "S2A_T38PMC_20260710T074437_L2A",
+      "datetime": "2026-07-10T07:45:41.167000Z",
+      "tile_cloud_percent": 49.461782,
+      "source": "Sentinel-2 L2A / Earth Search",
+      "field_pixels": 1077,
+      "valid_pixels": 104,
+      "coverage": 0.0966,
+      "status": "insufficient_data",
+      "median_ndvi": null,
+      "p10": null,
+      "p90": null,
+      "quality": {
+        "minimum_valid_pixels": 30,
+        "minimum_coverage": 0.7,
+        "below_minimum_pixels": false,
+        "below_minimum_coverage": true
+      },
+      "scl_counts": {
+        "5": 104,
+        "8": 522,
+        "9": 451
+      },
+      "oracle_eligible": false,
+      "date": "2026-07-10"
+    },
+    {
+      "scene_id": "S2B_T38PMC_20260802T074356_L2A",
+      "datetime": "2026-08-02T07:45:25.936000Z",
+      "tile_cloud_percent": 81.193995,
+      "source": "Sentinel-2 L2A / Earth Search",
+      "field_pixels": 1077,
+      "valid_pixels": 1077,
+      "coverage": 1.0,
+      "status": "usable",
+      "median_ndvi": 0.23371298405466978,
+      "p10": 0.08566062661407442,
+      "p90": 0.5415580381223476,
+      "quality": {
+        "minimum_valid_pixels": 30,
+        "minimum_coverage": 0.7,
+        "below_minimum_pixels": false,
+        "below_minimum_coverage": false
+      },
+      "scl_counts": {
+        "4": 8,
+        "5": 1069
+      },
+      "oracle_eligible": true,
+      "date": "2026-08-02"
+    },
+    {
+      "scene_id": "S2B_T38PMC_20260812T074332_L2A",
+      "datetime": "2026-08-12T07:45:24.102000Z",
+      "tile_cloud_percent": 25.578052,
+      "source": "Sentinel-2 L2A / Earth Search",
+      "field_pixels": 1077,
+      "valid_pixels": 184,
+      "coverage": 0.1708,
+      "status": "insufficient_data",
+      "median_ndvi": null,
+      "p10": null,
+      "p90": null,
+      "quality": {
+        "minimum_valid_pixels": 30,
+        "minimum_coverage": 0.7,
+        "below_minimum_pixels": false,
+        "below_minimum_coverage": true
+      },
+      "scl_counts": {
+        "5": 184,
+        "7": 4,
+        "8": 889
+      },
+      "oracle_eligible": false,
+      "date": "2026-08-12"
+    },
+    {
+      "scene_id": "S2B_T38PMC_20261110T073820_L2A",
+      "datetime": "2026-11-10T07:45:26.062000Z",
+      "tile_cloud_percent": 26.802909,
+      "source": "Sentinel-2 L2A / Earth Search",
+      "field_pixels": 1077,
+      "valid_pixels": 0,
+      "coverage": 0.0,
+      "status": "insufficient_data",
+      "median_ndvi": null,
+      "p10": null,
+      "p90": null,
+      "quality": {
+        "minimum_valid_pixels": 30,
+        "minimum_coverage": 0.7,
+        "below_minimum_pixels": true,
+        "below_minimum_coverage": true
+      },
+      "scl_counts": {
+        "9": 1077
+      },
+      "oracle_eligible": false,
+      "date": "2026-11-10"
+    }
+  ]
+}
