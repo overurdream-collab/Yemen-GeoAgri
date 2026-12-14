@@ -195,7 +195,7 @@ def run(geojson,start,end,*,scene_processor=None):
             'usable_dates':usable,'target_usable_dates':TARGET_USABLE_DATES,'catalog_has_more':truncated,
             'note':'Screening only. Dates have independent pixel masks; this is not pixel-matched change or a diagnosis.'}
 
-if __name__ == '__main__':
+def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--public-example',action='store_true')
@@ -203,10 +203,34 @@ if __name__ == '__main__':
     parser.add_argument('--consent-to-source',action='store_true',help='Authorize sending only the bounding box to Earth Search')
     parser.add_argument('--start',required=True)
     parser.add_argument('--end',required=True)
-    args=parser.parse_args()
+    parser.add_argument("--private-report", action="store_true",
+                        help="Render local-only Arabic Markdown for a private field")
+    args=parser.parse_args(argv)
+    if args.private_report and not args.geojson:
+        parser.error("--private-report requires an authorized field file")
     if args.geojson and not args.consent_to_source:
         parser.error('Field-owner approval and --consent-to-source are required for external lookup')
-    if args.geojson and args.geojson.stat().st_size>65_536:
+    if args.geojson and not args.private_report and args.geojson.stat().st_size>65_536:
         parser.error('GeoJSON exceeds 64 KiB')
-    geom= DEMO if args.public_example else json.loads(args.geojson.read_text(encoding='utf-8'))
-    print(json.dumps(run(geom,args.start,args.end),indent=2,allow_nan=False))
+    if args.private_report:
+        from private_field_report import render_field_report
+        gdal.PushErrorHandler("CPLQuietErrorHandler")
+        try:
+            if not args.geojson.is_file():
+                raise ValueError("Not a regular file")
+            with args.geojson.open("rb") as handle:
+                raw=handle.read(65_537)
+            if len(raw)>65_536:
+                raise ValueError("GeoJSON exceeds limit")
+            geom=json.loads(raw)
+            print(render_field_report(dict(run(geom,args.start,args.end), study_kind="field")), end="")
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError, RecursionError, OverflowError):
+            parser.exit(1, "تعذر تجهيز تقرير صالح؛ لم يُعرض تقرير بديل.\n")
+        finally:
+            gdal.PopErrorHandler()
+    else:
+        geom= DEMO if args.public_example else json.loads(args.geojson.read_text(encoding="utf-8"))
+        print(json.dumps(run(geom,args.start,args.end),indent=2,allow_nan=False))
+
+if __name__ == '__main__':
+    main()
