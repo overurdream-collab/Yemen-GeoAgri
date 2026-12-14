@@ -1,0 +1,42 @@
+{
+  "scope": "Built-in public Yemen example; serial, fresh process per case",
+  "measurements": [
+    {
+      "case": "single_clear",
+      "start": "2026-12-05",
+      "end": "2026-12-05",
+      "status": "readable",
+      "wall_s": 15.575,
+      "cpu_s": 0.399,
+      "usable_dates": 1,
+      "scenes": [
+        "S2C_T38PMC_20261205T074131_L2A"
+      ]
+    },
+    {
+      "case": "single_cloudy",
+      "start": "2026-11-10",
+      "end": "2026-11-10",
+      "status": "readable",
+      "wall_s": 15.522,
+      "cpu_s": 0.302,
+      "usable_dates": 0,
+      "scenes": [
+        "S2B_T38PMC_20261110T073820_L2A"
+      ]
+    },
+    {
+      "case": "three_date_window",
+      "start": "2026-12-05",
+      "end": "2026-12-10",
+      "status": "readable",
+      "wall_s": 21.372,
+      "cpu_s": 0.353,
+      "usable_dates": 2,
+      "scenes": [
+        "S2C_T38PMC_20261205T074131_L2A",
+        "S2A_T38PMC_20261207T074425_L2A"
+      ]
+    }
+  ]
+}
