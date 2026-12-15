@@ -1,0 +1,22 @@
+{
+  "study_kind": "public-example",
+  "method": "Median of paired NDVI differences on common clear 10 m pixels; not field diagnosis",
+  "comparisons": [
+    {
+      "previous_scene": "S2C_T38PMC_20261205T074131_L2A",
+      "current_scene": "S2A_T38PMC_20261207T074425_L2A",
+      "status": "comparable",
+      "common_pixels": 1077,
+      "field_pixels": 1077,
+      "median_pixel_delta_ndvi": -0.00114394801034233
+    },
+    {
+      "previous_scene": "S2B_T38PMC_20261110T073820_L2A",
+      "current_scene": "S2C_T38PMC_20261205T074131_L2A",
+      "status": "insufficient_common_pixels",
+      "common_pixels": 0,
+      "field_pixels": 1077,
+      "median_pixel_delta_ndvi": null
+    }
+  ]
+}
