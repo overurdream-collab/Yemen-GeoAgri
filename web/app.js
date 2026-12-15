@@ -95,13 +95,20 @@ pick('study').addEventListener('submit', async (event) => {
     status.textContent = result.observations.length
       ? (result.study_kind === 'public-example' ? 'صور حقيقية لمنطقة تعليمية عامة، وليست تجربة على مزرعة متعاونة.' : 'نتائج الرصد من صور حقيقية للمنطقة المرفقة.')
       : 'لم نجد صورة تغطي الحقل بالكامل ويمكن قراءتها في الفترة المحددة. جرّب فترة أخرى.';
+    if (result.outcome === 'no_catalog_candidates') {
+      status.textContent = 'لم يرجع فهرس الصور أي مشهد مرشح في هذه الفترة. جرّب تواريخ أخرى.';
+    } else if (result.outcome === 'candidates_unreadable') {
+      status.textContent = 'وجدنا صورًا مرشحة، لكن لم نتمكن من قراءة مشهد يغطي المنطقة كاملة. أعد المحاولة قبل استنتاج عدم التغطية.';
+    } else if (result.outcome === 'insufficient_pixels') {
+      status.textContent += ' الصور قُرئت، لكن البكسلات الصالحة لا تكفي، لذلك حُجب المؤشر.';
+    }
     if (result.observations.length) {
       const usable = result.usable_dates;
       const count = ' التواريخ الصالحة: ' + num.format(usable) + ' من أصل هدف الرصد (' + num.format(result.target_usable_dates) + ').';
       status.textContent += count;
       if (usable < 2) status.textContent += ' ما تكفي هذه الصور لمقارنة أكثر من تاريخ.';
-      if (result.catalog_has_more) status.textContent += ' النتائج عينة محدودة وليست كل الصور المتاحة.';
     }
+    if (result.catalog_has_more) status.textContent += ' النتائج عينة محدودة وليست كل الصور المتاحة.';
     for (const o of result.observations) {
       const row = document.createElement('li');
       const date = document.createElement('strong');

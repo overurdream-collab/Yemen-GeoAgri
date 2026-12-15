@@ -167,6 +167,7 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual([item['scene_id'] for item in result['observations']],
                          ['day-1','day-2','good-tile'])
         self.assertEqual(result['usable_dates'],3)
+        self.assertEqual(result['outcome'],'usable')
         self.assertTrue(result['catalog_has_more'])
         self.assertEqual(result['skipped_assets_or_coverage'],1)
         self.assertEqual(process.call_count,5)
@@ -182,7 +183,23 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(result['observations'][0]['date'],'2026-12-07')
         self.assertIsNone(result['observations'][0]['median_ndvi'])
         self.assertEqual(result['usable_dates'],0)
+        self.assertEqual(result['outcome'],'insufficient_pixels')
         self.assertEqual(process.call_count, MAX_SCENE_ATTEMPTS)
+
+    @patch('pipeline.discover_page')
+    def test_distinguishes_no_candidate_from_unreadable_candidate(self, discover):
+        from pipeline import run
+        for items, wanted in (([], 'no_catalog_candidates'),
+                              ([self.scene('scene', '2026-12-07')], 'candidates_unreadable')):
+            with self.subTest(wanted=wanted):
+                discover.return_value = (items, bool(items))
+                def unreadable(_geom, _item):
+                    raise RuntimeError('private test detail must not be exposed')
+                result = run(DEMO,'2026-12-01','2026-12-11',scene_processor=unreadable)
+                self.assertEqual(result['outcome'], wanted)
+                self.assertEqual(result['observations'], [])
+                self.assertEqual(result['usable_dates'], 0)
+                self.assertNotIn('private test detail', json.dumps(result))
 
 if __name__=='__main__':
     unittest.main()

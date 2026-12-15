@@ -54,6 +54,13 @@ class PrivateReportTests(unittest.TestCase):
         self.assertIn("لم يُسترجع مشهد", report)
         self.assertNotIn("0.000000", report)
 
+    def test_empty_reason_is_selected_from_fixed_messages(self):
+        record = dict(fixture(), observations=[], usable_dates=0)
+        self.assertIn("لم يرجع فهرس", render_field_report(dict(record, outcome="no_catalog_candidates")))
+        self.assertIn("تعذرت قراءة", render_field_report(dict(record, outcome="candidates_unreadable")))
+        self.assertNotIn("private-detail", render_field_report(dict(record, outcome="private-detail")))
+        self.assertIn("لم يُسترجع", render_field_report(dict(record, outcome=[])))
+
     def test_cli_never_reads_field_without_consent(self):
         with patch.object(Path, "open", side_effect=AssertionError("read before consent")), \
              patch.object(Path, "stat", side_effect=AssertionError("stat before consent")), \

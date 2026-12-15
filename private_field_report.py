@@ -64,7 +64,14 @@ def render_field_report(result):
     if type(result.get("usable_dates")) is not int or result["usable_dates"] != usable:
         raise ValueError("Invalid usable-date count")
     if not rows:
-        lines.append("| — | — | — | — | لم يُسترجع مشهد قابل للعرض في البحث المحدود |")
+        empty_messages = {
+            "no_catalog_candidates": "لم يرجع فهرس الصور مشهدًا مرشحًا في الفترة",
+            "candidates_unreadable": "وجدنا مرشحات، لكن تعذرت قراءة مشهد يغطي القطعة كاملة",
+        }
+        outcome = result.get("outcome")
+        default = "لم يُسترجع مشهد قابل للعرض في البحث المحدود"
+        message = empty_messages.get(outcome, default) if isinstance(outcome, str) else default
+        lines.append(f"| — | — | — | — | {message} |")
     lines += ["", f"التواريخ الصالحة: {usable} من {len(rows)} في هذه النتيجة.",
               "عينة البحث محدودة ولا تثبت عدم وجود صور أخرى.",
               "أقنعة البكسلات قد تختلف بين الأيام. الرصد ليس تشخيصًا أو توصية زراعية.",

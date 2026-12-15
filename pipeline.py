@@ -196,7 +196,15 @@ def run(geojson,start,end,*,scene_processor=None):
             usable+=1
             if usable==TARGET_USABLE_DATES:
                 break
-    return {'mode':'live','candidates_returned':len(items),'skipped_assets_or_coverage':skipped,
+    if usable:
+        outcome = 'usable'
+    elif daily:
+        outcome = 'insufficient_pixels'
+    elif items:
+        outcome = 'candidates_unreadable'
+    else:
+        outcome = 'no_catalog_candidates'
+    return {'mode':'live','outcome':outcome,'candidates_returned':len(items),'skipped_assets_or_coverage':skipped,
             'observations':[daily[day] for day in sorted(daily)],
             'usable_dates':usable,'target_usable_dates':TARGET_USABLE_DATES,'catalog_has_more':truncated,
             'note':'Screening only. Dates have independent pixel masks; this is not pixel-matched change or a diagnosis.'}
