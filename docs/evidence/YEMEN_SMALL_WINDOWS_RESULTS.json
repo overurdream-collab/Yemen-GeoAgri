@@ -1,0 +1,92 @@
+{
+  "study_kind": "public-example",
+  "observations": [
+    {
+      "scene_id": "S2B_T38PMC_20260802T074356_L2A",
+      "valid_in_example": 1077,
+      "pixels_in_example": 1077,
+      "windows": [
+        {
+          "size_m": 30,
+          "pixels_per_window": 9,
+          "overlapping_windows": 949,
+          "usable_windows": 0,
+          "max_valid_pixels": 9,
+          "usable_ndvi_range": null
+        },
+        {
+          "size_m": 50,
+          "pixels_per_window": 25,
+          "overlapping_windows": 829,
+          "usable_windows": 0,
+          "max_valid_pixels": 25,
+          "usable_ndvi_range": null
+        },
+        {
+          "size_m": 60,
+          "pixels_per_window": 36,
+          "overlapping_windows": 772,
+          "usable_windows": 772,
+          "max_valid_pixels": 36,
+          "usable_ndvi_range": [
+            0.07471993667159357,
+            0.6095547845738836
+          ]
+        },
+        {
+          "size_m": 100,
+          "pixels_per_window": 100,
+          "overlapping_windows": 564,
+          "usable_windows": 564,
+          "max_valid_pixels": 100,
+          "usable_ndvi_range": [
+            0.08936926730918607,
+            0.5126377481630219
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "S2A_T38PMC_20260710T074437_L2A",
+      "valid_in_example": 104,
+      "pixels_in_example": 1077,
+      "windows": [
+        {
+          "size_m": 30,
+          "pixels_per_window": 9,
+          "overlapping_windows": 949,
+          "usable_windows": 0,
+          "max_valid_pixels": 9,
+          "usable_ndvi_range": null
+        },
+        {
+          "size_m": 50,
+          "pixels_per_window": 25,
+          "overlapping_windows": 829,
+          "usable_windows": 0,
+          "max_valid_pixels": 25,
+          "usable_ndvi_range": null
+        },
+        {
+          "size_m": 60,
+          "pixels_per_window": 36,
+          "overlapping_windows": 772,
+          "usable_windows": 11,
+          "max_valid_pixels": 30,
+          "usable_ndvi_range": [
+            0.1042807051355957,
+            0.14138228183125978
+          ]
+        },
+        {
+          "size_m": 100,
+          "pixels_per_window": 100,
+          "overlapping_windows": 564,
+          "usable_windows": 0,
+          "max_valid_pixels": 50,
+          "usable_ndvi_range": null
+        }
+      ]
+    }
+  ]
+}
