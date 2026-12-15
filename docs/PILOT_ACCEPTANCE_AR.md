@@ -12,3 +12,7 @@
 `pilot_id,consent_status,boundary_verified,scene_date,usable_pixels,valid_fraction,report_status,field_check_status,withdrawal_status`
 
 هذا القالب فارغ. احفظ النسخة المعبأة خارج Git؛ لا تضع رابطها أو موقع القطعة هنا.
+
+## قياس التجربة دون خلط الجاهزية بالدقة
+
+[البروتوكول الميداني المقترح](PILOT_FIELD_MEASUREMENT_AR.md) يحدد ترتيب الملاحظة قبل كشف النتيجة، حالات الحجب، ومقامات مؤشرات التجربة.
