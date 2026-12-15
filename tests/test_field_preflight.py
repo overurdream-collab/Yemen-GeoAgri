@@ -17,7 +17,7 @@ class FieldPreflightTest(unittest.TestCase):
     def test_without_authorization_never_stats_or_reads_file(self):
         with patch.object(Path, "stat", side_effect=AssertionError("file touched")), \
              contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
-            main(["private.geojson"])
+            main(["private.geojson", "--sample-small-grid"])
         self.assertEqual(cm.exception.code, 2)
 
     def test_hole_subtracts_geometry_area(self):
@@ -29,6 +29,27 @@ class FieldPreflightTest(unittest.TestCase):
         self.assertGreater(b, 0)
         self.assertLess(b, a)
         self.assertAlmostEqual((a - b) / a, 1 / 9, places=4)
+
+    def test_small_grid_sampling_reports_geometry_only(self):
+        def box(edge):
+            x, y = DEMO["coordinates"][0][0]
+            return {"type": "Polygon", "coordinates": [[
+                [x, y], [x+edge, y], [x+edge, y+edge], [x, y+edge], [x, y]]]}
+        with patch("socket.create_connection", side_effect=AssertionError("network")), \
+             patch("pipeline.discover_page", side_effect=AssertionError("catalog")):
+            a = inspect_geometry(box(.00030), include_small_grid=True)["small_grid_10m"]
+            b = inspect_geometry(box(.00050), include_small_grid=True)["small_grid_10m"]
+        self.assertEqual(a["alignments_tested"], 16)
+        self.assertEqual(a["alignments_with_at_least_30_candidate_pixels"], 0)
+        self.assertLess(a["sampled_candidate_pixels_max"], 30)
+        self.assertGreater(b["alignments_with_at_least_30_candidate_pixels"], 0)
+        self.assertLess(b["alignments_with_at_least_30_candidate_pixels"], 16)
+
+    def test_large_grid_skips_and_default_unchanged(self):
+        self.assertNotIn("small_grid_10m", inspect_geometry(DEMO))
+        result = inspect_geometry(DEMO, include_small_grid=True)
+        self.assertEqual(result["small_grid_10m"]["status"], "not_sampled_extent_over_200m")
+        self.assertEqual(result["scene_coverage"], "not_checked")
 
     def test_rejects_reversed_coordinate_order(self):
         bad = copy.deepcopy(DEMO)
