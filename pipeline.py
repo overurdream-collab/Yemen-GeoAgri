@@ -131,7 +131,7 @@ def _footprint(geom, raster_srs, gt, w, h):
     gdal.RasterizeLayer(footprint,[1],layer,burn_values=[1])
     return footprint.ReadAsArray().astype(bool)
 
-def process_scene(geojson, item, opener=_remote_asset):
+def _read_scene_grid(geojson, item, opener):
     geom,_=field(geojson)
     props=item['properties']
     assets=item['assets']
@@ -148,10 +148,16 @@ def process_scene(geojson, item, opener=_remote_asset):
     def reflectance(raw,metadata):
         scale,offset,nodata=metadata
         return np.where(raw==nodata,np.nan,raw.astype(np.float64)*scale+offset)
-    result,_=analyze(reflectance(red_raw,red_meta),reflectance(nir_window.ReadAsArray(),nir_meta),
-                     scl_window.ReadAsArray(),_footprint(geom,red.GetSpatialRef(),gt,w,h))
-    return {'scene_id':item['id'],'datetime':props.get('datetime'),
+    mask = _footprint(geom, red.GetSpatialRef(), gt, w, h)
+    result, ndvi = analyze(reflectance(red_raw, red_meta),
+        reflectance(nir_window.ReadAsArray(), nir_meta), scl_window.ReadAsArray(), mask)
+    observation = {'scene_id':item['id'],'datetime':props.get('datetime'),
         'tile_cloud_percent':props.get('eo:cloud_cover'), 'source':'Sentinel-2 L2A / Earth Search',**result}
+    return observation, ndvi, mask, projection, gt
+
+
+def process_scene(geojson, item, opener=_remote_asset):
+    return _read_scene_grid(geojson, item, opener)[0]
 
 def _scene_day(item, first, last):
     """Use the documented STAC acquisition timestamp, never the scene ID."""
