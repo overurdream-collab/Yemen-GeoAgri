@@ -1,0 +1,162 @@
+[
+  {
+    "scene": "S2A_T38PMC_20261207T074425_L2A",
+    "product": "S2A_MSIL2A_20261207T074431_N0513_R049_T38PMC_20261207T105213.SAFE",
+    "quantification": 10000,
+    "bands": {
+      "B8A": {
+        "xml_add_offset": -1000,
+        "stac_scale": 0.0001,
+        "stac_offset": -0.1,
+        "cog_nodata": 0.0,
+        "cog_scale": 0.0001,
+        "cog_offset": -0.1
+      },
+      "B11": {
+        "xml_add_offset": -1000,
+        "stac_scale": 0.0001,
+        "stac_offset": -0.1,
+        "cog_nodata": 0.0,
+        "cog_scale": 0.0001,
+        "cog_offset": -0.1
+      }
+    },
+    "cog_pixel_window": [
+      1083,
+      4734,
+      2,
+      2
+    ],
+    "sample": [
+      {
+        "cog_dn": [
+          3449,
+          3654
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2449,
+          0.2654
+        ],
+        "abs_ndmi_difference": 1.3183898417423734e-16
+      },
+      {
+        "cog_dn": [
+          3281,
+          3421
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2281,
+          0.2421
+        ],
+        "abs_ndmi_difference": 2.42861286636753e-17
+      },
+      {
+        "cog_dn": [
+          3376,
+          3301
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2376,
+          0.2301
+        ],
+        "abs_ndmi_difference": 1.3877787807814457e-17
+      },
+      {
+        "cog_dn": [
+          3274,
+          3280
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2274,
+          0.228
+        ],
+        "abs_ndmi_difference": 2.3418766925686896e-17
+      }
+    ],
+    "source_scope": "COG DN + mirrored original SAFE product XML; original SAFE pixels not compared"
+  },
+  {
+    "scene": "S2C_T38PMC_20261205T074131_L2A",
+    "product": "S2C_MSIL2A_20261205T073301_N0513_R049_T38PMC_20261205T105246.SAFE",
+    "quantification": 10000,
+    "bands": {
+      "B8A": {
+        "xml_add_offset": -1000,
+        "stac_scale": 0.0001,
+        "stac_offset": -0.1,
+        "cog_nodata": 0.0,
+        "cog_scale": 0.0001,
+        "cog_offset": -0.1
+      },
+      "B11": {
+        "xml_add_offset": -1000,
+        "stac_scale": 0.0001,
+        "stac_offset": -0.1,
+        "cog_nodata": 0.0,
+        "cog_scale": 0.0001,
+        "cog_offset": -0.1
+      }
+    },
+    "cog_pixel_window": [
+      1083,
+      4734,
+      2,
+      2
+    ],
+    "sample": [
+      {
+        "cog_dn": [
+          3451,
+          3691
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2451,
+          0.2691
+        ],
+        "abs_ndmi_difference": 1.3877787807814457e-17
+      },
+      {
+        "cog_dn": [
+          3341,
+          3401
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2341,
+          0.2401
+        ],
+        "abs_ndmi_difference": 1.214306433183765e-17
+      },
+      {
+        "cog_dn": [
+          3448,
+          3278
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2448,
+          0.2278
+        ],
+        "abs_ndmi_difference": 8.326672684688674e-17
+      },
+      {
+        "cog_dn": [
+          3275,
+          3314
+        ],
+        "scl": 5,
+        "reflectance_from_xml": [
+          0.2275,
+          0.2314
+        ],
+        "abs_ndmi_difference": 2.949029909160572e-17
+      }
+    ],
+    "source_scope": "COG DN + mirrored original SAFE product XML; original SAFE pixels not compared"
+  }
+]
