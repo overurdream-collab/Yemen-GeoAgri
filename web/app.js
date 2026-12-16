@@ -2,7 +2,32 @@
 const pick = (id) => document.getElementById(id);
 const status = pick('status');
 const list = pick('observations');
+const studyButton = pick('study').querySelector('button');
+let activeAnalysis = null;
+function invalidateAnalysis() {
+  const wasRunning = activeAnalysis !== null;
+  const hadResults = list.childElementCount > 0;
+  if (wasRunning) {
+    const controller = activeAnalysis;
+    activeAnalysis = null;
+    controller.abort();
+  }
+  studyButton.disabled = false;
+  list.replaceChildren();
+  status.textContent = wasRunning || hadResults
+    ? 'تغيّر طلب التحليل. أعد التحليل لعرض نتائج الاختيار الحالي.'
+    : '';
+}
+for (const id of ['start', 'end', 'consent']) {
+  pick(id).addEventListener('input', invalidateAnalysis);
+  pick(id).addEventListener('change', () => {
+    // Date pickers and accessibility actions can emit change without input.
+    if (activeAnalysis || list.childElementCount) invalidateAnalysis();
+  });
+}
 pick('mode').addEventListener('change', () => {
+  invalidateAnalysis();
+  pick('consent').checked = false;
   const fieldMode = pick('mode').value === 'field';
   pick('fieldbox').hidden = !fieldMode;
   if (fieldMode) pick('broadbalk-example').open = false;
@@ -46,6 +71,7 @@ function fieldOutline(raw) {
 }
 
 pick('file').addEventListener('change', async () => {
+  invalidateAnalysis();
   const revision = ++previewRevision;
   const file = pick('file').files[0];
   const message = pick('boundary-status');
@@ -74,9 +100,11 @@ const num = new Intl.NumberFormat('ar-YE', {maximumFractionDigits: 3});
 pick('study').addEventListener('submit', async (event) => {
   event.preventDefault();
   const mode = pick('mode').value;
-  const button = event.target.querySelector('button');
+  if (activeAnalysis) return;
+  const controller = new AbortController();
+  activeAnalysis = controller;
   list.replaceChildren();
-  button.disabled = true;
+  studyButton.disabled = true;
   status.textContent = 'جارٍ جلب صور القمر الصناعي والتحقق من التغطية…';
   try {
     const payload = {mode, start: pick('start').value, end: pick('end').value};
@@ -88,9 +116,11 @@ pick('study').addEventListener('submit', async (event) => {
       payload.consent = true;
     }
     const response = await fetch('/api/analyze', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload), signal: controller.signal
     });
     const result = await response.json();
+    if (activeAnalysis !== controller) return;
     if (!response.ok) throw new Error(result.error);
     status.textContent = result.observations.length
       ? (result.study_kind === 'public-example' ? 'صور حقيقية لمنطقة تعليمية عامة، وليست تجربة على مزرعة متعاونة.' : 'نتائج الرصد من صور حقيقية للمنطقة المرفقة.')
@@ -142,8 +172,11 @@ pick('study').addEventListener('submit', async (event) => {
       row.append(coverage,source);list.append(row);
     }
   } catch (error) {
-    status.textContent = error.message || 'تعذر التحليل؛ لم نعرض نتيجة بديلة.';
+    if (activeAnalysis === controller) status.textContent = error.message || 'تعذر التحليل؛ لم نعرض نتيجة بديلة.';
   } finally {
-    button.disabled = false;
+    if (activeAnalysis === controller) {
+      activeAnalysis = null;
+      studyButton.disabled = false;
+    }
   }
 });
