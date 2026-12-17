@@ -96,6 +96,18 @@ pick('file').addEventListener('change', async () => {
   }
 });
 
+function sentinelAcquisitionYear(observation) {
+  if (observation.source !== 'Sentinel-2 L2A / Earth Search' ||
+      typeof observation.date !== 'string' ||
+      !/^20[1-9]\d-\d{2}-\d{2}$/.test(observation.date) ||
+      typeof observation.datetime !== 'string' ||
+      !/(?:Z|[+-]\d{2}:\d{2})$/.test(observation.datetime)) return null;
+  const timestamp = new Date(observation.datetime);
+  if (!Number.isFinite(timestamp.getTime()) ||
+      timestamp.toISOString().slice(0, 10) !== observation.date) return null;
+  return observation.date.slice(0, 4);
+}
+
 const num = new Intl.NumberFormat('ar-YE', {maximumFractionDigits: 3});
 pick('study').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -169,7 +181,17 @@ pick('study').addEventListener('submit', async (event) => {
         value.setAttribute('aria-label', 'مؤشر الغطاء النباتي من سالب واحد إلى موجب واحد');
         row.append(value);
       }
-      row.append(coverage,source);list.append(row);
+      row.append(coverage,source);
+      const year = sentinelAcquisitionYear(o);
+      if (result.mode === 'live' && year) {
+        const credit = document.createElement('small');
+        credit.className = 'sentinel-attribution';
+        credit.lang = 'en';
+        credit.dir = 'ltr';
+        credit.textContent = 'Contains modified Copernicus Sentinel data ' + year + '.';
+        row.append(credit);
+      }
+      list.append(row);
     }
   } catch (error) {
     if (activeAnalysis === controller) status.textContent = error.message || 'تعذر التحليل؛ لم نعرض نتيجة بديلة.';
