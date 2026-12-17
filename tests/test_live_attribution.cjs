@@ -34,6 +34,12 @@ async function credits(observations, mode='live', ok=true) {
     .map(node => [node.textContent, node.lang, node.dir]);
 }
 (async () => {
+  // Real public archive stores observations; pipeline.run adds the live envelope.
+  const archive = JSON.parse(fs.readFileSync(path.join(__dirname,
+    '../docs/evidence/YEMEN_LIVE_CALIBRATION_RESULTS.json'), 'utf8')).public_example.observations;
+  assert.equal(archive.length, 3);
+  assert.deepEqual(await credits(archive), Array.from({length: 3}, () =>
+    ['Contains modified Copernicus Sentinel data 2026.', 'en', 'ltr']));
   const good = observation('2025-12-31','2026-01-01T00:30:00+01:00');
   assert.deepEqual(await credits([good, observation('2026-01-01','2026-01-01T00:10:00Z')]), [
     ['Contains modified Copernicus Sentinel data 2025.', 'en', 'ltr'],
