@@ -24,8 +24,21 @@ class PrivateReportTests(unittest.TestCase):
         rendered = render_field_report(fixture())
         self.assertIn("0.233713", rendered)
         self.assertEqual(rendered.count("محجوب:"), 3)
+        self.assertEqual(rendered.count("Contains modified Copernicus Sentinel data 2026"), 1)
         for value in ("PRIVATE_OWNER", "PRIVATE_NOTE", "44.268"):
             self.assertNotIn(value, rendered)
+
+    def test_attribution_uses_all_displayed_acquisition_years(self):
+        record = fixture()
+        earlier = copy.deepcopy(record["observations"][0])
+        earlier.update(date="2025-07-10",
+                       datetime=earlier["datetime"].replace("2026-", "2025-", 1),
+                       scene_id=earlier["scene_id"].replace("_2026", "_2025", 1))
+        record["observations"].append(earlier)
+        lines = [line for line in render_field_report(record).splitlines()
+                 if line.startswith("Contains modified Copernicus Sentinel data")]
+        self.assertEqual(lines, ["Contains modified Copernicus Sentinel data 2025",
+                                 "Contains modified Copernicus Sentinel data 2026"])
 
     def test_rejects_public_result_and_inconsistent_counts(self):
         record = fixture()
@@ -53,6 +66,7 @@ class PrivateReportTests(unittest.TestCase):
         report = render_field_report(dict(fixture(), observations=[], usable_dates=0))
         self.assertIn("لم يُسترجع مشهد", report)
         self.assertNotIn("0.000000", report)
+        self.assertNotIn("Contains modified Copernicus Sentinel data", report)
 
     def test_empty_reason_is_selected_from_fixed_messages(self):
         record = dict(fixture(), observations=[], usable_dates=0)
@@ -79,3 +93,4 @@ class PrivateReportTests(unittest.TestCase):
             run.assert_called_once_with(pipeline.DEMO,"2026-07-10","2026-11-10")
             self.assertIn("تقرير رصد الغطاء النباتي",out.getvalue())
             self.assertNotIn(str(file),out.getvalue())
+            self.assertIn("Contains modified Copernicus Sentinel data 2026", out.getvalue())
