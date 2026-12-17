@@ -76,4 +76,7 @@ def render_field_report(result):
               "عينة البحث محدودة ولا تثبت عدم وجود صور أخرى.",
               "أقنعة البكسلات قد تختلف بين الأيام. الرصد ليس تشخيصًا أو توصية زراعية.",
               "لا يُعدّ هذا التقرير قبولًا ميدانيًا دون مراجعة المفوّض للقطعة والنتيجة."]
+    if seen:
+        lines += [""] + [f"Contains modified Copernicus Sentinel data {year}"
+                          for year in sorted({day[:4] for day in seen})]
     return "\n".join(lines) + "\n"
