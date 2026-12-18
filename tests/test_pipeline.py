@@ -201,5 +201,23 @@ class TimelineTests(unittest.TestCase):
                 self.assertEqual(result['usable_dates'], 0)
                 self.assertNotIn('private test detail', json.dumps(result))
 
+    @patch('pipeline.discover_page')
+    def test_failure_counts_without_retries_or_fake_observations(self, discover):
+        from pipeline import run, SceneCoverageError
+        discover.return_value=([self.scene(label, '2026-12-07') for label in ('extent','unknown')], False)
+        calls=[]
+        def fail(_area, item):
+            calls.append(item['id'])
+            if item['id']=='extent':
+                raise SceneCoverageError('geometry details')
+            raise RuntimeError('provider details')
+        result=run(DEMO,'2026-12-07','2026-12-07',scene_processor=fail)
+        self.assertEqual(calls,['extent','unknown'])
+        self.assertEqual(result['candidate_failure_counts'],
+            {'incomplete_raster_extent':1,'read_or_validation_unconfirmed':1})
+        self.assertEqual(result['observations'],[])
+        self.assertEqual(result['skipped_assets_or_coverage'],2)
+        self.assertNotIn('details',json.dumps(result))
+
 if __name__=='__main__':
     unittest.main()

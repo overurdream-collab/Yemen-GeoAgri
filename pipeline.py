@@ -103,6 +103,10 @@ def _remote_asset(asset):
         raise ValueError('Unexpected asset origin')
     return '/vsicurl/'+href
 
+class SceneCoverageError(ValueError):
+    """The complete field does not fit the actual candidate raster extent."""
+
+
 def _window(red, geom):
     srs = osr.SpatialReference()
     srs.ImportFromEPSG(4326)
@@ -121,7 +125,7 @@ def _window(red, geom):
     y0,y1=math.floor((north-gt[3])/gt[5]),math.ceil((south-gt[3])/gt[5])
     # Do not call partial tile coverage a field-wide observation.
     if not (0<=x0<x1<=red.RasterXSize and 0<=y0<y1<=red.RasterYSize):
-        raise ValueError('Field does not fully fit the candidate scene')
+        raise SceneCoverageError('Field does not fully fit the candidate scene')
     if (x1-x0)*(y1-y0)>MAX_PIXELS:
         raise ValueError('Field window exceeds maximum processing size')
     left,top=gdal.ApplyGeoTransform(gt,x0,y0)
@@ -189,6 +193,7 @@ def run(geojson,start,end,*,scene_processor=None):
     items,truncated=discover_page(geojson,start,end,limit=MAX_SCENE_ATTEMPTS)
     daily={}
     skipped=0
+    incomplete_coverage=0
     usable=0
     for item in items[:MAX_SCENE_ATTEMPTS]:
         try:
@@ -197,6 +202,10 @@ def run(geojson,start,end,*,scene_processor=None):
             if prior and prior['status']=='usable':
                 continue
             result=scene_processor(geojson,item)
+        except SceneCoverageError:
+            skipped+=1
+            incomplete_coverage+=1
+            continue
         except (RuntimeError, KeyError, ValueError, TypeError):
             skipped+=1
             continue
@@ -215,6 +224,8 @@ def run(geojson,start,end,*,scene_processor=None):
     else:
         outcome = 'no_catalog_candidates'
     return {'mode':'live','outcome':outcome,'candidates_returned':len(items),'skipped_assets_or_coverage':skipped,
+            'candidate_failure_counts':{'incomplete_raster_extent':incomplete_coverage,
+                'read_or_validation_unconfirmed':skipped-incomplete_coverage},
             'observations':[daily[day] for day in sorted(daily)],
             'usable_dates':usable,'target_usable_dates':TARGET_USABLE_DATES,'catalog_has_more':truncated,
             'note':'Screening only. Dates have independent pixel masks; this is not pixel-matched change or a diagnosis.'}

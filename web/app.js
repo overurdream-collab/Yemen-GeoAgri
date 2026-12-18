@@ -167,7 +167,7 @@ pick('study').addEventListener('submit', async (event) => {
     if (result.outcome === 'no_catalog_candidates') {
       status.textContent = 'لم يرجع فهرس الصور أي مشهد مرشح في هذه الفترة. جرّب تواريخ أخرى.';
     } else if (result.outcome === 'candidates_unreadable') {
-      status.textContent = 'وجدنا صورًا مرشحة، لكن لم نتمكن من قراءة مشهد يغطي المنطقة كاملة. أعد المحاولة قبل استنتاج عدم التغطية.';
+      status.textContent = 'وجدنا صورًا مرشحة، لكن لا توجد نتيجة قابلة للعرض. لا تُعتبر التغطية منعدمة لمجرد تعذّر القراءة.';
     } else if (result.outcome === 'insufficient_pixels') {
       status.textContent += ' الصور قُرئت، لكن البكسلات الصالحة لا تكفي، لذلك حُجب المؤشر.';
     }
@@ -176,6 +176,15 @@ pick('study').addEventListener('submit', async (event) => {
       const count = ' التواريخ الصالحة: ' + num.format(usable) + ' من أصل هدف الرصد (' + num.format(result.target_usable_dates) + ').';
       status.textContent += count;
       if (usable < 2) status.textContent += ' ما تكفي هذه الصور لمقارنة أكثر من تاريخ.';
+    }
+    const failures = result.candidate_failure_counts;
+    if (failures?.incomplete_raster_extent > 0) {
+      status.textContent += ' بلاطات لا تشمل كامل الحدود: ' + num.format(failures.incomplete_raster_extent) +
+        '. جرّب فترة رصد أخرى دون تغيير حدود القطعة.';
+    }
+    if (failures?.read_or_validation_unconfirmed > 0) {
+      status.textContent += ' تعذّر قراءة مرشحين أو التحقق منهم دون سبب مؤكد: ' +
+        num.format(failures.read_or_validation_unconfirmed) + '. تحقق من اتصال المصدر قبل إعادة المحاولة.';
     }
     if (result.catalog_has_more) status.textContent += ' النتائج عينة محدودة وليست كل الصور المتاحة.';
     for (const o of result.observations) {

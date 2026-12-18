@@ -11,7 +11,8 @@ async function main() {
     median_ndvi:null,status:'insufficient_data',source:'fixture',scene_id:'clouded'};
   const cases = [
     ['no_catalog_candidates', [], false, 'لم يرجع فهرس الصور'],
-    ['candidates_unreadable', [], true, 'وجدنا صورًا مرشحة'],
+    ['candidates_unreadable', [], true, 'وجدنا صورًا مرشحة',
+      {incomplete_raster_extent:1,read_or_validation_unconfirmed:2}],
     ['insufficient_pixels', [clouded], false, 'لذلك حُجب المؤشر'],
   ];
   let current;
@@ -19,8 +20,8 @@ async function main() {
     if (req.method === 'POST' && req.url === '/api/analyze') {
       req.resume();
       res.setHeader('Content-Type','application/json');
-      const [outcome,observations,catalog_has_more] = current;
-      return res.end(JSON.stringify({outcome,observations,catalog_has_more,
+      const [outcome,observations,catalog_has_more,,candidate_failure_counts] = current;
+      return res.end(JSON.stringify({outcome,observations,catalog_has_more,candidate_failure_counts,
         usable_dates:0,target_usable_dates:3,study_kind:'public-example'}));
     }
     const file = assets[req.url];
@@ -46,6 +47,8 @@ async function main() {
       assert.equal(await page.locator('#observations li').count(),current[1].length);
       assert.equal(await page.locator('#observations meter').count(),0);
       assert.equal(await page.getByText('النتائج عينة محدودة',{exact:false}).count(),Number(current[2]));
+      assert.equal(await page.getByText('بلاطات لا تشمل كامل الحدود',{exact:false}).count(), Number(Boolean(current[4])));
+      assert.equal(await page.getByText('دون سبب مؤكد',{exact:false}).count(), Number(Boolean(current[4])));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     assert.deepEqual(external,[]);
