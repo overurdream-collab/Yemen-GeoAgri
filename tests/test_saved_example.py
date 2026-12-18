@@ -75,3 +75,13 @@ class SavedExampleHttpTest(unittest.TestCase):
                 status, _, _ = self.request('POST', '/api/analyze', body)
                 self.assertEqual(status, 400)
         remote.assert_not_called()
+
+    @patch('pipeline.urlopen', side_effect=AssertionError('Unexpected external request'))
+    def test_crossing_edges_rejected_before_catalog(self, remote):
+        polygon = {'type': 'Polygon', 'coordinates': [[[44.1, 15.1],
+                    [44.11, 15.11], [44.1, 15.11], [44.108, 15.1], [44.1, 15.1]]]}
+        payload = {'mode': 'field', 'consent': True, 'geojson': polygon,
+                   'start': '2026-01-01', 'end': '2026-01-02'}
+        status, _, _ = self.request('POST', '/api/analyze', json.dumps(payload))
+        self.assertEqual(status, 400)
+        remote.assert_not_called()

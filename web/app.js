@@ -35,6 +35,22 @@ pick('mode').addEventListener('change', () => {
 // The file stays in browser memory until an explicitly consented analysis.
 let previewRevision = 0;
 let fieldDraft = null;
+// Catch obvious crossing edges locally; GEOS remains authoritative for topology.
+function ringHasCrossing(ring) {
+  const orientation = (a, b, c) =>
+    Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const edgeCount = ring.length - 1;
+  for (let i = 0; i < edgeCount; i++) {
+    for (let j = i + 2; j < edgeCount; j++) {
+      if (i === 0 && j === edgeCount - 1) continue;
+      const a = ring[i], b = ring[i + 1], c = ring[j], d = ring[j + 1];
+      if (orientation(a, b, c) * orientation(a, b, d) < 0 &&
+          orientation(c, d, a) * orientation(c, d, b) < 0) return true;
+    }
+  }
+  return false;
+}
+
 function fieldOutline(raw) {
   if (raw && Object.hasOwn(raw, 'crs')) throw new Error('legacy-crs');
   const geometry = raw?.type === 'Feature' ? raw.geometry : raw;
@@ -56,6 +72,7 @@ function fieldOutline(raw) {
       }
       const last = ring[ring.length - 1];
       if (ring[0][0] !== last[0] || ring[0][1] !== last[1]) throw new Error();
+      if (ringHasCrossing(ring)) throw new Error('crossing-ring');
       rings.push(ring);
     }
   }
@@ -94,6 +111,10 @@ pick('file').addEventListener('change', async () => {
     pick('consent').disabled = false;
     message.textContent = 'راجع شكل القطعة قبل الموافقة. لم يُرسل الملف.';
   } catch (error) {
+    if (revision === previewRevision && error.message === 'crossing-ring') {
+      message.textContent = 'تتقاطع بعض أضلاع الحدود. صحّح رسم القطعة ثم أعد اختيار الملف. لم يُرسل الملف.';
+      return;
+    }
     if (revision === previewRevision && error.message === 'legacy-crs') {
       message.textContent = 'أعد تصدير الملف بصيغة GeoJSON (RFC 7946) وإحداثيات WGS84، دون تعريف نظام إحداثيات مخصص.';
       return;

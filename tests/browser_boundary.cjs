@@ -58,6 +58,13 @@ const input = (value) => ({name:'synthetic.geojson', mimeType:'application/geo+j
       await submit.click();
       assert.equal(posts.length,1);
     }
+    const crossing = [ring[0],ring[2],ring[3],[44.108,15.100],ring[0]];
+    await file.setInputFiles(input({type:'Polygon', coordinates:[crossing]}));
+    await page.getByText(/تتقاطع بعض أضلاع الحدود/).waitFor({timeout:3000});
+    assert(await preview.isHidden());
+    assert(await consent.isDisabled());
+    await submit.click();
+    assert.equal(posts.length,1);
     assert.deepEqual(external,[]);
     console.log('PASS: 320px layout, SVG polygon/hole and multipolygon, no pre-consent request, replacement resets consent, exact approved geometry, invalid axes, no external browser requests');
   } finally { await browser.close(); }

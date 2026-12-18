@@ -41,7 +41,13 @@ def field(geojson):
         raise ValueError('Field geometry is too large')
     try:
         geom = ogr.CreateGeometryFromJson(encoded)
-        if geom is None or geom.IsEmpty() or not geom.IsValid() or geom.GetCoordinateDimension() != 2:
+        # GEOS logs the exact location of topology defects unless suppressed.
+        gdal.PushErrorHandler('CPLQuietErrorHandler')
+        try:
+            valid = geom is not None and not geom.IsEmpty() and geom.IsValid()
+        finally:
+            gdal.PopErrorHandler()
+        if not valid or geom.GetCoordinateDimension() != 2:
             raise ValueError('Invalid polygon')
     except RuntimeError as exc:
         raise ValueError('Invalid polygon') from exc
