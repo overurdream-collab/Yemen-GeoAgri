@@ -94,6 +94,8 @@ python3 field_preflight.py FIELD.geojson --local-review-authorized --sample-smal
 
 ## فحص التسليم المحلي بأمر واحد
 
+يتطلب هذا الفحص Node.js على `PATH` بالإضافة إلى Python/GDAL. يفحص أيضًا إسناد Copernicus في نتائج الويب بإعادة تشغيل بيانات عامة مؤرشفة؛ لا يحتاج npm أو متصفحًا أو اتصالًا بمصدر الصور.
+
 من جذر نسخة المراجعة، وبعد تثبيت GDAL وNumPy:
 
 ```sh

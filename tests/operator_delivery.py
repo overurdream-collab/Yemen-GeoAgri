@@ -1,6 +1,7 @@
 """One command to check the offline operator handoff, before using private fields."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,15 @@ def require(condition, msg):
 
 
 def main():
+    node = shutil.which("node")
+    require(node is not None, "Node.js is required for the offline live-web attribution regression")
     smoke()
+    attribution = subprocess.run(
+        [node, str(ROOT / "tests" / "test_live_attribution.cjs")],
+        cwd=ROOT, capture_output=True, text=True, timeout=12, check=False,
+    )
+    require(attribution.returncode == 0,
+            "Live-web attribution regression failed; run node tests/test_live_attribution.cjs")
     archived = run("verify_public_yemen_evidence.py")
     require(archived.returncode == 0, "Archived public evidence did not pass consistency checks")
     evidence = json.loads(archived.stdout)
@@ -54,10 +63,10 @@ def main():
                     ("NEVER_PRINT_THIS_TEST_MARKER", "44.268", "15.422", str(sample))),
                 "Preflight reported more than the permitted summary")
     print(json.dumps({"offline_operator_handoff": "pass", "public_evidence": evidence,
+                      "live_web_attribution": "pass (archived public observations)",
                       "small_outline": "16 alignments, no claim of satellite coverage",
                       "field_pilot": "not tested"}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     main()
-
