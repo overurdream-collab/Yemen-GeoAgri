@@ -58,3 +58,20 @@ class SavedExampleHttpTest(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn('اليمن', json.loads(response)['error'])
         remote.assert_not_called()
+
+    @patch('pipeline.urlopen', side_effect=AssertionError('Unexpected external request'))
+    def test_explicit_crs_rejected_before_catalog(self, remote):
+        polygon = {'type': 'Polygon', 'coordinates': [[[44.1, 15.1], [44.11, 15.1],
+                    [44.11, 15.11], [44.1, 15.11], [44.1, 15.1]]]}
+        crs = {'type': 'name', 'properties': {'name': 'EPSG:4267'}}
+        for geojson in ({**polygon, 'crs': crs},
+                        {'type': 'Feature', 'geometry': polygon, 'crs': crs},
+                        {'type': 'Feature', 'geometry': {**polygon, 'crs': crs}}):
+            with self.subTest(geojson_type=geojson['type']):
+                with self.assertRaisesRegex(ValueError, 'RFC 7946'):
+                    field(geojson)
+                body = json.dumps({'mode': 'field', 'consent': True, 'geojson': geojson,
+                                   'start': '2026-01-01', 'end': '2026-01-02'})
+                status, _, _ = self.request('POST', '/api/analyze', body)
+                self.assertEqual(status, 400)
+        remote.assert_not_called()

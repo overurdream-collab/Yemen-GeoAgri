@@ -28,10 +28,14 @@ ogr.UseExceptions()
 def field(geojson):
     if not isinstance(geojson, dict):
         raise ValueError('Expected GeoJSON object')
+    if 'crs' in geojson:
+        raise ValueError('Export RFC 7946 GeoJSON without a custom CRS')
     if geojson.get('type') == 'Feature':
         geojson = geojson.get('geometry')
     if not isinstance(geojson, dict) or geojson.get('type') not in ('Polygon', 'MultiPolygon'):
         raise ValueError('Expected a Polygon or MultiPolygon')
+    if 'crs' in geojson:
+        raise ValueError('Export RFC 7946 GeoJSON without a custom CRS')
     encoded = json.dumps(geojson, allow_nan=False, separators=(',', ':'))
     if len(encoded) > 48_000:
         raise ValueError('Field geometry is too large')

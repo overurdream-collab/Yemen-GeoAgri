@@ -36,8 +36,10 @@ pick('mode').addEventListener('change', () => {
 let previewRevision = 0;
 let fieldDraft = null;
 function fieldOutline(raw) {
+  if (raw && Object.hasOwn(raw, 'crs')) throw new Error('legacy-crs');
   const geometry = raw?.type === 'Feature' ? raw.geometry : raw;
   if (geometry?.type !== 'Polygon' && geometry?.type !== 'MultiPolygon') throw new Error();
+  if (Object.hasOwn(geometry, 'crs')) throw new Error('legacy-crs');
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
   if (!Array.isArray(polygons) || !polygons.length) throw new Error();
   let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
@@ -91,7 +93,11 @@ pick('file').addEventListener('change', async () => {
     pick('boundary-preview').hidden = false;
     pick('consent').disabled = false;
     message.textContent = 'راجع شكل القطعة قبل الموافقة. لم يُرسل الملف.';
-  } catch {
+  } catch (error) {
+    if (revision === previewRevision && error.message === 'legacy-crs') {
+      message.textContent = 'أعد تصدير الملف بصيغة GeoJSON (RFC 7946) وإحداثيات WGS84، دون تعريف نظام إحداثيات مخصص.';
+      return;
+    }
     if (revision === previewRevision) message.textContent = 'لا يمكن عرض الحدود. اختر مضلعًا صالحًا في اليمن بصيغة GeoJSON لا يتجاوز ٤٨ كيلوبايت.';
   }
 });

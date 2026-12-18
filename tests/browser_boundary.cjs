@@ -48,6 +48,16 @@ const input = (value) => ({name:'synthetic.geojson', mimeType:'application/geo+j
     await page.waitForFunction(()=>document.querySelector('#boundary-status').textContent.includes('لا يمكن'));
     assert(await consent.isDisabled());
     assert.equal(posts.length,1);
+    const crs = {type:'name',properties:{name:'EPSG:4267'}};
+    for (const value of [{...geometry,crs}, {type:'Feature',geometry,crs},
+                         {type:'Feature',geometry:{...geometry,crs}}]) {
+      await file.setInputFiles(input(value));
+      await page.getByText(/RFC 7946/).waitFor();
+      assert(await preview.isHidden());
+      assert(await consent.isDisabled());
+      await submit.click();
+      assert.equal(posts.length,1);
+    }
     assert.deepEqual(external,[]);
     console.log('PASS: 320px layout, SVG polygon/hole and multipolygon, no pre-consent request, replacement resets consent, exact approved geometry, invalid axes, no external browser requests');
   } finally { await browser.close(); }
